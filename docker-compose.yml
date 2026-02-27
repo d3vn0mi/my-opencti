@@ -333,6 +333,324 @@ services:
       opencti:
         condition: service_healthy
 
+  ###############################################
+  # THREAT INTEL FEEDS — NO API KEY REQUIRED    #
+  ###############################################
+
+  # CISA Known Exploited Vulnerabilities catalog
+  connector-cisa-kev:
+    image: opencti/connector-cisa-known-exploited-vulnerabilities:latest
+    environment:
+      - OPENCTI_URL=http://opencti:8080
+      - OPENCTI_TOKEN=${OPENCTI_ADMIN_TOKEN}
+      - CONNECTOR_ID=${CONNECTOR_CISA_KEV_ID}
+      - CONNECTOR_NAME=CISA KEV
+      - CONNECTOR_SCOPE=cisa
+      - CONNECTOR_LOG_LEVEL=error
+      - CONNECTOR_DURATION_PERIOD=P1D
+      - CISA_CATALOG_URL=https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
+      - CISA_CREATE_INFRASTRUCTURES=true
+      - CISA_TLP=TLP:CLEAR
+    restart: always
+    depends_on:
+      opencti:
+        condition: service_healthy
+
+  # CVE / NVD vulnerability data (free API key from https://nvd.nist.gov/developers/request-an-api-key)
+  connector-cve:
+    image: opencti/connector-cve:latest
+    environment:
+      - OPENCTI_URL=http://opencti:8080
+      - OPENCTI_TOKEN=${OPENCTI_ADMIN_TOKEN}
+      - CONNECTOR_ID=${CONNECTOR_CVE_ID}
+      - CONNECTOR_NAME=Common Vulnerabilities and Exposures
+      - CONNECTOR_SCOPE=cve
+      - CONNECTOR_LOG_LEVEL=error
+      - CVE_API_KEY=${CVE_NVD_API_KEY}
+      - CVE_INTERVAL=24
+      - CVE_MAX_DATE_RANGE=120
+      - CVE_MAINTAIN_DATA=true
+      - CVE_PULL_HISTORY=true
+      - CVE_HISTORY_START_YEAR=2024
+    restart: always
+    depends_on:
+      opencti:
+        condition: service_healthy
+
+  # FIRST EPSS — Exploit Prediction Scoring (no key needed)
+  connector-first-epss:
+    image: opencti/connector-first-epss-bulk:latest
+    environment:
+      - OPENCTI_URL=http://opencti:8080
+      - OPENCTI_TOKEN=${OPENCTI_ADMIN_TOKEN}
+      - CONNECTOR_ID=${CONNECTOR_FIRST_EPSS_ID}
+      - CONNECTOR_NAME=FIRST EPSS
+      - CONNECTOR_LOG_LEVEL=error
+      - CONNECTOR_DURATION_PERIOD=PT24H
+      - FIRST_EPSS_API_BASE_URL=https://epss.cyentia.com
+    restart: always
+    depends_on:
+      opencti:
+        condition: service_healthy
+
+  # Abuse.ch ThreatFox — IOCs from malware, botnets, C2 (no key needed)
+  connector-threatfox:
+    image: opencti/connector-threatfox:latest
+    environment:
+      - OPENCTI_URL=http://opencti:8080
+      - OPENCTI_TOKEN=${OPENCTI_ADMIN_TOKEN}
+      - CONNECTOR_ID=${CONNECTOR_THREATFOX_ID}
+      - CONNECTOR_NAME=ThreatFox
+      - CONNECTOR_SCOPE=threatfox
+      - CONNECTOR_LOG_LEVEL=error
+      - THREATFOX_INTERVAL=3
+    restart: always
+    depends_on:
+      opencti:
+        condition: service_healthy
+
+  # Abuse.ch URLhaus — malicious URLs (no key needed)
+  connector-urlhaus:
+    image: opencti/connector-urlhaus:latest
+    environment:
+      - OPENCTI_URL=http://opencti:8080
+      - OPENCTI_TOKEN=${OPENCTI_ADMIN_TOKEN}
+      - CONNECTOR_ID=${CONNECTOR_URLHAUS_ID}
+      - CONNECTOR_NAME=Abuse.ch URLhaus
+      - CONNECTOR_SCOPE=urlhaus
+      - CONNECTOR_LOG_LEVEL=error
+      - URLHAUS_INTERVAL=3
+      - URLHAUS_CSV_URL=https://urlhaus.abuse.ch/downloads/csv_recent/
+      - URLHAUS_DEFAULT_X_OPENCTI_SCORE=80
+      - URLHAUS_IMPORT_OFFLINE=true
+      - URLHAUS_THREATS_FROM_LABELS=true
+    restart: always
+    depends_on:
+      opencti:
+        condition: service_healthy
+
+  # Abuse.ch MalwareBazaar — recent malware samples (no key needed)
+  connector-malwarebazaar:
+    image: opencti/connector-malwarebazaar-recent-additions:latest
+    environment:
+      - OPENCTI_URL=http://opencti:8080
+      - OPENCTI_TOKEN=${OPENCTI_ADMIN_TOKEN}
+      - CONNECTOR_ID=${CONNECTOR_MALWAREBAZAAR_ID}
+      - CONNECTOR_NAME=MalwareBazaar Recent Additions
+      - CONNECTOR_LOG_LEVEL=error
+      - MALWAREBAZAAR_RECENT_ADDITIONS_API_URL=https://mb-api.abuse.ch/api/v1/
+      - MALWAREBAZAAR_RECENT_ADDITIONS_COOLDOWN_SECONDS=300
+      - MALWAREBAZAAR_RECENT_ADDITIONS_INCLUDE_TAGS=exe,dll,docm,docx,doc,xls,xlsx,xlsm,js,vbs,bat,ps1,elf,apk
+      - MALWAREBAZAAR_RECENT_ADDITIONS_INCLUDE_REPORTERS=
+      - MALWAREBAZAAR_RECENT_ADDITIONS_LABELS=malware-bazaar
+      - MALWAREBAZAAR_RECENT_ADDITIONS_LABELS_COLOR=#54483b
+    restart: always
+    depends_on:
+      opencti:
+        condition: service_healthy
+
+  # MITRE ATT&CK for AI — adversarial ML attack patterns (no key needed)
+  connector-mitre-atlas:
+    image: opencti/connector-mitre-atlas:latest
+    environment:
+      - OPENCTI_URL=http://opencti:8080
+      - OPENCTI_TOKEN=${OPENCTI_ADMIN_TOKEN}
+      - CONNECTOR_ID=${CONNECTOR_MITRE_ATLAS_ID}
+      - CONNECTOR_NAME=MITRE ATLAS
+      - CONNECTOR_SCOPE=identity,attack-pattern,course-of-action,relationship,x-mitre-collection,x-mitre-matrix,x-mitre-tactic
+      - CONNECTOR_LOG_LEVEL=error
+      - CONNECTOR_DURATION_PERIOD=P7D
+    restart: always
+    depends_on:
+      opencti:
+        condition: service_healthy
+
+  # DISARM Framework — disinformation attack patterns (no key needed)
+  connector-disarm-framework:
+    image: opencti/connector-disarm-framework:latest
+    environment:
+      - OPENCTI_URL=http://opencti:8080
+      - OPENCTI_TOKEN=${OPENCTI_ADMIN_TOKEN}
+      - CONNECTOR_ID=${CONNECTOR_DISARM_ID}
+      - "CONNECTOR_NAME=DISARM Framework"
+      - CONNECTOR_SCOPE=marking-definition,identity,attack-pattern,course-of-action,intrusion-set,campaign,malware,tool,report,narrative,event,channel
+      - CONNECTOR_RUN_AND_TERMINATE=false
+      - CONNECTOR_LOG_LEVEL=error
+      - DISARM_FRAMEWORK_URL=https://raw.githubusercontent.com/DISARMFoundation/DISARMframeworks/main/generated_files/DISARM_STIX/DISARM.json
+    restart: always
+    depends_on:
+      opencti:
+        condition: service_healthy
+
+  # APT & Cybercriminals Campaign Collection — threat reports from GitHub (no key needed, but token recommended)
+  connector-cyber-campaign-collection:
+    image: opencti/connector-cyber-campaign-collection:latest
+    environment:
+      - OPENCTI_URL=http://opencti:8080
+      - OPENCTI_TOKEN=${OPENCTI_ADMIN_TOKEN}
+      - CONNECTOR_ID=${CONNECTOR_CYBER_CAMPAIGN_ID}
+      - "CONNECTOR_NAME=APT & Cybercriminals Campaign Collection"
+      - CONNECTOR_SCOPE=report
+      - CONNECTOR_RUN_AND_TERMINATE=false
+      - CONNECTOR_LOG_LEVEL=error
+      - CYBER_MONITOR_GITHUB_TOKEN=${GITHUB_TOKEN}
+      - CYBER_MONITOR_FROM_YEAR=2023
+      - CYBER_MONITOR_INTERVAL=4
+    restart: always
+    depends_on:
+      opencti:
+        condition: service_healthy
+
+  ###############################################
+  # THREAT INTEL FEEDS — FREE API KEY REQUIRED  #
+  ###############################################
+
+  # AlienVault OTX — massive community threat intel (free key: https://otx.alienvault.com)
+  connector-alienvault:
+    image: opencti/connector-alienvault:latest
+    environment:
+      - OPENCTI_URL=http://opencti:8080
+      - OPENCTI_TOKEN=${OPENCTI_ADMIN_TOKEN}
+      - CONNECTOR_ID=${CONNECTOR_ALIENVAULT_ID}
+      - CONNECTOR_NAME=AlienVault
+      - CONNECTOR_SCOPE=alienvault
+      - CONNECTOR_LOG_LEVEL=error
+      - CONNECTOR_DURATION_PERIOD=PT30M
+      - ALIENVAULT_BASE_URL=https://otx.alienvault.com
+      - ALIENVAULT_API_KEY=${ALIENVAULT_API_KEY}
+      - ALIENVAULT_TLP=White
+      - ALIENVAULT_CREATE_OBSERVABLES=true
+      - ALIENVAULT_CREATE_INDICATORS=true
+      - ALIENVAULT_PULSE_START_TIMESTAMP=2024-01-01T00:00:00
+      - ALIENVAULT_REPORT_TYPE=threat-report
+      - ALIENVAULT_REPORT_STATUS=New
+      - ALIENVAULT_GUESS_MALWARE=false
+      - ALIENVAULT_GUESS_CVE=false
+      - ALIENVAULT_EXCLUDED_PULSE_INDICATOR_TYPES=FileHash-MD5,FileHash-SHA1
+      - ALIENVAULT_ENABLE_RELATIONSHIPS=true
+      - ALIENVAULT_ENABLE_ATTACK_PATTERNS_INDICATES=true
+      - ALIENVAULT_DEFAULT_X_OPENCTI_SCORE=50
+      - ALIENVAULT_X_OPENCTI_SCORE_IP=60
+      - ALIENVAULT_X_OPENCTI_SCORE_DOMAIN=70
+      - ALIENVAULT_X_OPENCTI_SCORE_HOSTNAME=75
+      - ALIENVAULT_X_OPENCTI_SCORE_EMAIL=70
+      - ALIENVAULT_X_OPENCTI_SCORE_FILE=80
+      - ALIENVAULT_X_OPENCTI_SCORE_URL=80
+    restart: always
+    depends_on:
+      opencti:
+        condition: service_healthy
+
+  # AbuseIPDB — IP reputation blacklist (free key: https://www.abuseipdb.com — 1000 checks/day)
+  connector-abuseipdb:
+    image: opencti/connector-abuseipdb-ipblacklist:latest
+    environment:
+      - OPENCTI_URL=http://opencti:8080
+      - OPENCTI_TOKEN=${OPENCTI_ADMIN_TOKEN}
+      - CONNECTOR_ID=${CONNECTOR_ABUSEIPDB_ID}
+      - CONNECTOR_NAME=AbuseIPDB IP Blacklist
+      - CONNECTOR_SCOPE=abuseipdb
+      - CONNECTOR_LOG_LEVEL=error
+      - CONNECTOR_DURATION_PERIOD=PT12H
+      - ABUSEIPDB_API_KEY=${ABUSEIPDB_API_KEY}
+      - ABUSEIPDB_SCORE=85
+      - ABUSEIPDB_LIMIT=500000
+      - ABUSEIPDB_CREATE_INDICATOR=true
+      - ABUSEIPDB_TLP_LEVEL=clear
+    restart: always
+    depends_on:
+      opencti:
+        condition: service_healthy
+
+  # MISP default feeds — community threat sharing (no key, public feed URLs)
+  connector-misp-feed-circl:
+    image: opencti/connector-misp-feed:latest
+    environment:
+      - OPENCTI_URL=http://opencti:8080
+      - OPENCTI_TOKEN=${OPENCTI_ADMIN_TOKEN}
+      - CONNECTOR_ID=${CONNECTOR_MISP_FEED_CIRCL_ID}
+      - CONNECTOR_NAME=MISP Feed CIRCL
+      - CONNECTOR_SCOPE=misp-feed
+      - CONNECTOR_LOG_LEVEL=error
+      - CONNECTOR_DURATION_PERIOD=PT1H
+      - MISP_FEED_SOURCE_TYPE=url
+      - MISP_FEED_URL=https://www.circl.lu/doc/misp/feed-osint
+      - MISP_FEED_SSL_VERIFY=true
+      - MISP_FEED_IMPORT_FROM_DATE=2024-01-01
+      - MISP_FEED_CREATE_REPORTS=true
+      - MISP_FEED_REPORT_TYPE=misp-event
+      - MISP_FEED_CREATE_INDICATORS=true
+      - MISP_FEED_CREATE_OBSERVABLES=true
+      - MISP_FEED_CREATE_OBJECT_OBSERVABLES=true
+      - MISP_FEED_CREATE_TAGS_AS_LABELS=true
+      - MISP_FEED_GUESS_THREATS_FROM_TAGS=false
+      - MISP_FEED_AUTHOR_FROM_TAGS=false
+      - MISP_FEED_IMPORT_TO_IDS_NO_SCORE=40
+      - MISP_FEED_IMPORT_UNSUPPORTED_OBSERVABLES_AS_TEXT=false
+      - MISP_FEED_IMPORT_WITH_ATTACHMENTS=false
+    restart: always
+    depends_on:
+      opencti:
+        condition: service_healthy
+
+  ###############################################
+  # ENRICHMENT CONNECTORS                       #
+  ###############################################
+
+  # Hygiene — auto-clean garbage observables (no key needed)
+  connector-hygiene:
+    image: opencti/connector-hygiene:latest
+    environment:
+      - OPENCTI_URL=http://opencti:8080
+      - OPENCTI_TOKEN=${OPENCTI_ADMIN_TOKEN}
+      - CONNECTOR_ID=${CONNECTOR_HYGIENE_ID}
+      - CONNECTOR_NAME=Hygiene
+      - CONNECTOR_SCOPE=IPv4-Addr,IPv6-Addr,Domain-Name,StixFile,Artifact
+      - CONNECTOR_AUTO=true
+      - CONNECTOR_LOG_LEVEL=error
+    restart: always
+    depends_on:
+      opencti:
+        condition: service_healthy
+
+  # Shodan InternetDB — free IP enrichment, no API key (ports, vulns, hostnames)
+  connector-shodan-internetdb:
+    image: opencti/connector-shodan-internetdb:latest
+    environment:
+      - OPENCTI_URL=http://opencti:8080
+      - OPENCTI_TOKEN=${OPENCTI_ADMIN_TOKEN}
+      - CONNECTOR_ID=${CONNECTOR_SHODAN_INTERNETDB_ID}
+      - CONNECTOR_NAME=Shodan InternetDB
+      - CONNECTOR_SCOPE=IPv4-Addr
+      - CONNECTOR_AUTO=true
+      - CONNECTOR_LOG_LEVEL=error
+      - SHODAN_MAX_TLP=TLP:AMBER
+      - SHODAN_SSL_VERIFY=true
+    restart: always
+    depends_on:
+      opencti:
+        condition: service_healthy
+
+  # IPinfo — geolocation & ASN enrichment (free key: https://ipinfo.io — 50k/month)
+  connector-ipinfo:
+    image: opencti/connector-ipinfo:latest
+    environment:
+      - OPENCTI_URL=http://opencti:8080
+      - OPENCTI_TOKEN=${OPENCTI_ADMIN_TOKEN}
+      - CONNECTOR_ID=${CONNECTOR_IPINFO_ID}
+      - CONNECTOR_NAME=IPinfo
+      - CONNECTOR_SCOPE=IPv4-Addr,IPv6-Addr
+      - CONNECTOR_AUTO=true
+      - CONNECTOR_CONFIDENCE_LEVEL=75
+      - CONNECTOR_LOG_LEVEL=error
+      - IPINFO_TOKEN=${IPINFO_TOKEN}
+      - IPINFO_MAX_TLP=TLP:AMBER
+      - IPINFO_USE_ASN_NAME=true
+    restart: always
+    depends_on:
+      opencti:
+        condition: service_healthy
+
   ###########################
   # REVERSE PROXY           #
   ###########################
