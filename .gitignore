@@ -1,0 +1,6 @@
+# Environment secrets (never commit)
+.env
+
+# Let's Encrypt local copies (managed by certbot)
+certbot-etc/
+certbot-var/
